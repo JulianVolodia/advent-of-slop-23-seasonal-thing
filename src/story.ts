@@ -22,13 +22,23 @@ const SUSPECTS: Option<Who>[] = [
   { id: 'crane', label: 'Mr. Crane', note: 'alarm clocks', aim: 'crane' },
 ];
 
-export const standoff = (): DinerLook => ({
+/** The picture behind the title: five customers, six cups, and one more outside. */
+export const quietNight = (): DinerLook => ({
+  snow: 22,
+  clock: [11, 15],
+  stools: STOOLS,
+  poses: { dale: { cards: true, still: true } },
+  props: ['tree', 'cups', 'sixth cup', 'pie', 'case'],
+  unsigned: true,
+  watched: true,
+});
+
+const standoff = (): DinerLook => ({
   snow: 78,
   clock: 'shot',
   stools: STOOLS,
   poses: {
-    ashby: { armed: true },
-    dale: { armed: true, still: true },
+    dale: { gloves: true, still: true },
     nick: { armed: true, splint: true },
     halvorsen: { armed: true },
     crane: { armed: true, bandage: true, scarf: true, still: true },
@@ -70,7 +80,7 @@ async function theBill(t: Teller): Promise<void> {
   sound.bed('hum', 1);
   sound.bed('wind', 0.6);
   sound.bed('clock', 0.5);
-  await t.tell('Twenty to five in the morning. Six people, four guns, one carving knife and an alarm clock.', { drop: true });
+  await t.tell('Twenty to five in the morning. Six people, three guns and an alarm clock.', { drop: true });
   stage.camera('crane', 1.6);
   await t.tell('The alarm clock belonged to Mr. Crane. He was pointing it at a Norwegian.');
   await t.says('nick', 'One of you isn’t one of you. I’m going to count to three, and then I’m going to start guessing.');
@@ -399,35 +409,45 @@ async function keepTheChange(t: Teller, everybody: boolean): Promise<Ending> {
   return 'change';
 }
 
-/** The reader fell asleep somewhere along the way. */
-async function restingYourEyes(t: Teller, atTheCounter: boolean): Promise<Ending> {
-  const { stage, sound } = t;
-  const seconds = t.night.nap?.seconds ?? 1;
+/** The reader fell asleep somewhere along the way. It comes out when Jo looks at her own hand. */
+async function restingYourEyes(t: Teller, where: 'counter' | 'floor' | 'hearse'): Promise<Ending> {
+  const { stage, sound, night } = t;
+  const seconds = night.nap?.seconds ?? 1;
   sound.bed('clock', 0);
-  if (atTheCounter) await t.tell('I lifted the shotgun. That was when I saw my own hand.');
-  else await t.tell('I only shut them for a second. When I opened them, I was looking at my own hand.');
+  await t.tell(
+    {
+      counter: 'I lifted the shotgun. That was when I saw my own hand.',
+      floor: 'I only shut my eyes for a second. When I opened them, I was looking at my own hand.',
+      hearse: 'I reached for the gun. That was when I saw my own hand.',
+    }[where],
+  );
   stage.armed(false);
   t.close(0);
   sound.dread();
   stage.closeup('whole');
   await t.tell('I had cut it open at ten to ten, from the thumb to the wrist. There was nothing wrong with it.');
-  if (!t.night.dead.has('halvorsen')) await t.says('halvorsen', 'Nobody dreams his own scars.', { stay: true });
+  if (!night.dead.has('halvorsen')) await t.says('halvorsen', 'Nobody dreams his own scars.', { stay: true });
   await t.tell(`I tried to remember falling asleep. It couldn’t have been more than ${seconds === 1 ? 'a second' : `${seconds} seconds`}.`);
   stage.closeup(null);
-  if (atTheCounter) {
+  if (where === 'counter' && !night.dead.has('nick')) {
     await t.says('nick', 'Three.', { zoom: 2.1, hold: 200 });
     bang(t);
-    await t.black(1600);
-  } else {
-    await t.black(1200);
   }
+  if (where === 'hearse') {
+    stage.camera('wide');
+    stage.breath((['ashby', 'nick', 'halvorsen'] as const).filter((who) => !night.dead.has(who)));
+    await t.tell(
+      `It was very cold in the hearse. You could see everybody’s breath except ${night.dead.has('crane') ? 'mine' : 'Mr. Crane’s and mine. He winked'}.`,
+    );
+  }
+  await t.black(1400);
   stage.diner({ snow: 12, clock: [9, 50], stools: {}, props: ['tree', 'sixth cup', 'pie'] });
   stage.lights('warm');
   stage.camera('wide', 1, 0);
   sound.bed('hum', 1);
   sound.bed('wind', 0.4);
   sound.band('slow');
-  await t.tell('The Polaris was open again by next December. People say the coffee is good.');
+  await t.tell(`The Polaris was ${where === 'hearse' ? 'up and open' : 'open'} again by next December. People say the coffee is good.`);
   await t.tell('I wouldn’t know. I never touch it.');
   sound.band(null);
   return 'resting';
@@ -479,7 +499,7 @@ async function fight(t: Teller): Promise<'awake' | 'asleep'> {
   stage.camera('wide', 1, 900);
   await t.tell('It didn’t even turn round. It bent down until its face was next to mine, and everything went quiet.');
   await t.says('it', 'Sleep.', { hold: 700 });
-  if (!(await t.stayAwake())) return 'asleep';
+  if (night.nap || !(await t.stayAwake())) return 'asleep';
 
   sound.band('fast');
   await t.says('jo', 'Pal, I work nights.');
@@ -534,17 +554,20 @@ async function theHearse(t: Teller): Promise<Ending> {
   sound.bed('static', 1);
   stage.camera('wide');
   await t.says('radio', 'Good morning, travellers. Asleep at this hour, on the pass road: nobody.');
-  await t.says('radio', `Awake at this hour, on the pass road: ${NUMBERS[craneIsHere ? heads - 1 : heads]}.`);
+  const awake = heads - (craneIsHere ? 1 : 0) - (night.nap ? 1 : 0);
+  await t.says('radio', `Awake at this hour, on the pass road: ${NUMBERS[awake]}.`);
   sound.bed('static', 0);
 
-  if (!craneIsHere) {
-    await t.tell('I count things. I counted us. Four. I counted again, to be sure.');
-    await t.tell('Four.');
+  const all = capital(NUMBERS[heads] ?? '');
+  if (awake === heads) {
+    await t.tell(`I count things. I counted us. ${all}. I counted again, to be sure.`);
+    await t.tell(`${all}.`);
     return paid(t);
   }
 
-  await t.tell(`I count things. I counted us. ${capital(NUMBERS[heads] ?? '')}.`);
+  await t.tell(`I count things. I counted us. ${all}.`);
   sound.dread();
+  if (night.nap) return restingYourEyes(t, 'hearse');
   if (night.shells > 0) {
     stage.armed(true);
     const options: Option<Who | 'nobody'>[] = [
@@ -595,6 +618,7 @@ async function paid(t: Teller): Promise<Ending> {
 
 async function three(t: Teller): Promise<Ending> {
   const { stage, sound, night } = t;
+  t.chapter = 'The bill';
   stage.diner(standoff());
   stage.lights('cold');
   stage.camera('wide', 1, 0);
@@ -617,7 +641,7 @@ async function three(t: Teller): Promise<Ending> {
       SUSPECTS.filter((s) => !night.dead.has(s.id)),
       seconds,
     );
-    if (night.nap) return restingYourEyes(t, true);
+    if (night.nap) return restingYourEyes(t, 'counter');
     if (pick === null) return keepTheChange(t, !night.dead.has('nick'));
 
     night.shells--;
@@ -677,7 +701,7 @@ async function three(t: Teller): Promise<Ending> {
   }
 
   stage.armed(false);
-  if ((await fight(t)) === 'asleep') return restingYourEyes(t, false);
+  if ((await fight(t)) === 'asleep') return restingYourEyes(t, 'floor');
   return theHearse(t);
 }
 

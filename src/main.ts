@@ -7,7 +7,7 @@ import './style.css';
 import { NAMES, type Who } from './people';
 import { Sound } from './sound';
 import { Stage } from './stage';
-import { standoff, tellNight } from './story';
+import { quietNight, tellNight } from './story';
 import { Teller, type Ending } from './teller';
 
 const app = document.querySelector<HTMLElement>('#app');
@@ -56,7 +56,7 @@ const stage = new Stage(picture);
 const teller = new Teller(app, stage, sound);
 
 const intro = async (): Promise<void> => {
-  stage.diner({ ...standoff(), unsigned: true });
+  stage.diner(quietNight());
   stage.lights('lamp');
   stage.camera('wide', 1, 0);
   const start = make('button', 'start', 'Pour me a coffee');

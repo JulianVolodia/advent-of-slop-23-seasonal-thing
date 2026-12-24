@@ -25,6 +25,8 @@ export interface DinerLook {
   lit?: boolean;
   /** Leaves the neon sign out. */
   unsigned?: boolean;
+  /** Somebody stands outside, behind the empty stool. */
+  watched?: boolean;
 }
 
 export interface Layers {
@@ -221,6 +223,7 @@ export const diner = (look: DinerLook): Layers => {
       `<defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2a26"/><stop offset=".65" stop-color="#1f5647"/><stop offset="1" stop-color="#5f8a55"/></linearGradient></defs>` +
       flat('M0 0H1600V620H0Z', 'url(#night)') +
       trees(566, 41, 13, 62, '#0c211e') +
+      (look.watched ? at(926, 420, thing() + stare, 0.46) : '') +
       drift(look.snow),
     front:
       defs +

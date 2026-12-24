@@ -1133,8 +1133,8 @@ section.intro {
     top: 52%;
     bottom: 0;
     width: 100%;
-    padding: 30px 22px 22px;
-    overflow: visible;
+    padding: 34px 24px 22px;
+    font-size: clamp(1.35rem, 0.9rem + 2.4vw, 2rem);
   }
 
   .name {
@@ -1145,9 +1145,17 @@ section.intro {
     gap: 8px;
   }
 
+  .choices {
+    font-size: min(0.84em, 1.4rem);
+  }
+
   .choices button {
     flex-basis: 40%;
     padding-block: 7px;
+  }
+
+  .intro .mast {
+    font-size: clamp(3rem, 16vmin, 8rem);
   }
 
   .intro .mast br {
@@ -1155,7 +1163,11 @@ section.intro {
   }
 
   .slip {
-    padding: 18px 18px 14px;
+    position: absolute;
+    top: calc(52% - 46px);
+    width: min(820px, 100% - 32px);
+    padding: 22px 20px 16px;
+    font-size: clamp(1.05rem, 0.8rem + 1.4vw, 1.5rem);
   }
 
   .reels {
@@ -1170,6 +1182,17 @@ section.intro {
 
   section.card {
     gap: 1rem;
+  }
+}
+
+/* The label of the calendar takes the whole top row of a phone. */
+@media (max-width: 620px) {
+  .bar {
+    top: 27px;
+  }
+
+  section.card {
+    padding: 64px 20px 16px;
   }
 }
 
@@ -1195,16 +1218,68 @@ section.intro {
   }
 
   section.card {
-    gap: 0.7rem;
-    padding-top: 40px;
+    gap: 0.5rem;
+    padding: 34px 20px 10px;
+  }
+
+  .intro .mast {
+    font-size: 3.4rem;
   }
 
   .slip {
-    padding: 10px 20px 8px;
+    width: min(720px, 100%);
+    padding: 8px 20px 6px;
+    font-size: 0.92rem;
+  }
+
+  .slip .start {
+    margin-block: 0 4px;
+    font-size: 1.15em;
+  }
+
+  .sort .mast {
+    font-size: 2.2rem;
+  }
+
+  .lead {
+    font-size: 1.05rem;
+  }
+
+  .reel {
+    gap: 0.25em;
+    padding: 10px 10px 8px;
+    font-size: 0.88rem;
+  }
+
+  .reel b {
+    min-height: 0;
+    font-size: 1.1em;
   }
 
   .reel .pane {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .hint {
+    font-size: 0.95rem;
+  }
+
+  .check {
+    padding: 10px 24px 8px;
+    font-size: 0.85rem;
+  }
+
+  .check p {
+    margin: 0.2em 0;
+  }
+
+  .check .mast {
+    font-size: 1.7rem;
+  }
+
+  .check .stamp {
+    margin-block: 0.25em 0;
+    font-size: 1.5em;
   }
 }
 

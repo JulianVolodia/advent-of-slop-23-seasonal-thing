@@ -85,8 +85,10 @@ export class Teller {
   private readonly skipButton = el('button', '', 'Skip');
   private readonly lines: [by: string, text: string][] = [];
 
+  /** Where in the story we are, in case the reader falls asleep there. */
+  chapter = '';
+
   private press: (() => void) | null = null;
-  private chapter = '';
   private skipping = false;
 
   constructor(
@@ -332,6 +334,7 @@ export class Teller {
     this.dream.textContent = '';
     this.dream.classList.remove('shout');
     if (awake) this.close(0);
+    else this.night.nap ??= { seconds: 1, during: this.chapter };
     return awake;
   }
 
@@ -435,6 +438,7 @@ export class Teller {
 
   /** Between two and three: put the night in order. */
   async sort(reels: Reel[]): Promise<void> {
+    this.setSkipping(false);
     const row = el('div', 'reels');
     const hint = el('p', 'hint', 'Tap two reels to swap them. Earliest first.');
     const cards = reels.map((reel) => {

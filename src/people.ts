@@ -13,8 +13,10 @@ export const NAMES: Record<Who, string> = {
 };
 
 export interface Pose {
-  /** Pointing something at somebody. */
+  /** Nick, Halvorsen and Crane, pointing something at somebody. */
   armed?: boolean;
+  /** Dale, with his hands where everybody can see them. There is nothing wrong with either glove. */
+  gloves?: boolean;
   /** Dale, shuffling. */
   cards?: boolean;
   /** Dale, drinking with the hand that was in the fire. */
@@ -70,14 +72,8 @@ const revolver =
   shape('M16-36H54V-4H16Z', '#8c9e97', 5) +
   stroke('M28-34V-6M41-34V-6', 3) +
   stroke('M10-6C12 14 36 14 40-4M106-36V-30', 5);
-const smallPistol =
-  shape('M0-30H88V-12H0Z', '#cfd8cf', 5) +
-  shape('M10-36H42V-6H10Z', '#fbf1d2', 5) +
-  stroke('M4-4C6 14 28 14 30-2M82-36V-30', 5);
 const flareGun =
   shape('M0-38H84V-4H0Z', '#ef7d2c', 5) + shape('M76-44H92V2H76Z', '#c9561a', 5) + stroke('M8-2C10 16 32 16 34-2', 5);
-const carvingKnife =
-  shape('M-11 0L-13-128C-8-150 6-164 19-172L17 0Z', '#e6efe8', 5) + stroke('M9-150L8-8', 3, '#9fb3ab');
 export const alarmClock =
   stroke('M-22 34l-10 14M22 34l10 14', 7) +
   dot(-24, -36, 15, '#f0a92e') +
@@ -86,7 +82,7 @@ export const alarmClock =
   dot(0, 0, 28, '#fbf1d2', 4) +
   stroke('M0 0V-18M0 0L12 8', 5);
 
-const ashby = (o: Pose): { body: string; front: string } => {
+const ashby = (): { body: string; front: string } => {
   const coat = 'M-124 90C-122-56-96-102-42-116H42C96-102 122-56 124 90Z';
   const head = 'M-44-246C-50-190-36-150 0-138C36-150 50-190 44-246C40-294-40-294-44-246Z';
   return {
@@ -117,12 +113,8 @@ const ashby = (o: Pose): { body: string; front: string } => {
         flat('M-14-163Q-7-171 0-167Q7-171 14-163Q11-143 0-143Q-11-143-14-163Z', '#b3231a') +
           flat('M-8-161Q0-164 8-161Q6-150 0-150Q-6-150-8-161Z', '#3a0b08'),
       ),
-    front: o.armed
-      ? limb('M84-58L128-20L186-58', '#cf962c', 42) +
-        stroke('M172-48L190-60', 40, '#1d1b1f') +
-        at(214, -60, smallPistol) +
-        fist(206, -66, '#f0cdab')
-      : limb('M-96 78V-40C-96-76-58-76-58-46', '#5d3a20', 9),
+    // Her walking stick.
+    front: limb('M-96 78V-40C-96-76-58-76-58-46', '#5d3a20', 9),
   };
 };
 
@@ -174,11 +166,11 @@ const dale = (o: Pose): { body: string; front: string } => {
         'M-72-258C-42-282 46-282 82-252C88-242 78-236 64-240C32-252-34-252-60-242C-76-238-82-248-72-258Z',
         '#9c2013',
       ),
-    front: o.armed
-      ? at(-118, -8, fist(0, 0, glove)) +
-        limb('M126-54L178-14L160-98', '#66743a', 50) +
-        at(154, -128, carvingKnife) +
-        fist(156, -116, glove)
+    front: o.gloves
+      ? limb('M-140-40L-150 0L-96-4', '#66743a', 48) +
+        limb('M140-40L150 0L96-4', '#66743a', 48) +
+        fist(-76, -8, glove) +
+        fist(76, -8, glove)
       : o.cards
         ? limb('M-140-40L-150 4L-104-12', '#66743a', 46) +
           limb('M140-40L150 4L104-12', '#66743a', 46) +
