@@ -42,7 +42,14 @@ export class Sound {
     const limiter = new DynamicsCompressorNode(ctx, { threshold: -14, ratio: 8, attack: 0.002, release: 0.2 });
     this.out = new GainNode(ctx, { gain: this.silent ? 0 : 0.9 });
     this.ear = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 20000 });
-    this.ear.connect(limiter).connect(this.out).connect(ctx.destination);
+    // The limiter is a moment too late for a gunshot. This rounds off what gets past it.
+    const round = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(((i - 512) / 512) * 2) * 0.97);
+    this.ear
+      .connect(limiter)
+      .connect(new GainNode(ctx, { gain: 0.5 }))
+      .connect(new WaveShaperNode(ctx, { curve: round }))
+      .connect(this.out)
+      .connect(ctx.destination);
 
     this.noise = this.buffer(2, () => Math.random() * 2 - 1);
 
